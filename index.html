@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simulador — Rectificador de Onda Completa (Puente)</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>Rectificador de Onda Completa — Puente de Diodos</h1>
+  <p class="subtitle">Carga puramente resistiva · Simulación eléctrica interactiva</p>
+</header>
+
+<main>
+
+  <section class="panel diagram-panel">
+    <h2>Diagrama del circuito</h2>
+    <svg viewBox="0 0 420 230" class="circuit-svg" aria-label="Esquema del puente rectificador">
+      <!-- wires -->
+      <line x1="150" y1="115" x2="202" y2="115" class="wire"/>
+      <line x1="238" y1="115" x2="290" y2="115" class="wire"/>
+      <line x1="150" y1="115" x2="220" y2="40"  class="wire"/>
+      <line x1="290" y1="115" x2="220" y2="40"  class="wire"/>
+      <line x1="220" y1="190" x2="150" y2="115" class="wire"/>
+      <line x1="220" y1="190" x2="290" y2="115" class="wire"/>
+      <line x1="220" y1="40"  x2="340" y2="40"  class="wire"/>
+      <line x1="340" y1="40"  x2="340" y2="90"  class="wire"/>
+      <line x1="220" y1="190" x2="340" y2="190" class="wire"/>
+      <line x1="340" y1="190" x2="340" y2="140" class="wire"/>
+
+      <!-- AC source -->
+      <circle cx="220" cy="115" r="18" class="src-circle"/>
+      <path d="M211,115 q4.5,-10 9,0 q4.5,10 9,0" class="src-sine"/>
+      <text x="220" y="150" text-anchor="middle" class="lbl">Vin ~</text>
+
+      <!-- node labels -->
+      <text x="138" y="108" class="lbl">A</text>
+      <text x="298" y="108" class="lbl">B</text>
+      <text x="226" y="28"  class="lbl">+</text>
+      <text x="226" y="206" class="lbl">−</text>
+
+      <!-- diode symbols (triangle + cathode bar), rotated to point in conduction direction -->
+      <g transform="translate(185,77.5) rotate(-47.06)">
+        <polygon points="-8,-7 -8,7 8,0" class="diode"/>
+        <line x1="8" y1="-8" x2="8" y2="8" class="diode-bar"/>
+      </g>
+      <text x="172" y="68" class="lbl small">D1</text>
+
+      <g transform="translate(255,77.5) rotate(-133.3)">
+        <polygon points="-8,-7 -8,7 8,0" class="diode"/>
+        <line x1="8" y1="-8" x2="8" y2="8" class="diode-bar"/>
+      </g>
+      <text x="262" y="68" class="lbl small">D3</text>
+
+      <g transform="translate(185,152.5) rotate(-133.3)">
+        <polygon points="-8,-7 -8,7 8,0" class="diode"/>
+        <line x1="8" y1="-8" x2="8" y2="8" class="diode-bar"/>
+      </g>
+      <text x="172" y="170" class="lbl small">D4</text>
+
+      <g transform="translate(255,152.5) rotate(-47.06)">
+        <polygon points="-8,-7 -8,7 8,0" class="diode"/>
+        <line x1="8" y1="-8" x2="8" y2="8" class="diode-bar"/>
+      </g>
+      <text x="262" y="170" class="lbl small">D2</text>
+
+      <!-- load resistor -->
+      <polyline points="340,90 332,96 348,102 332,108 348,114 332,120 348,126 340,140"
+                class="resistor" />
+      <text x="365" y="118" class="lbl">R</text>
+    </svg>
+    <p class="diagram-note">
+      D1–D4: puente de Graetz. Durante cada semiciclo conducen dos diodos
+      en serie con la carga <em>R</em>, por lo que la caída total es 2·V<sub>D</sub>.
+    </p>
+  </section>
+
+  <section class="panel controls-panel">
+    <h2>Parámetros</h2>
+
+    <div class="control">
+      <label for="vrms">Tensión RMS de entrada (V<sub>rms</sub>)</label>
+      <input type="range" id="vrms" min="10" max="250" value="120" step="1" />
+      <output id="vrmsOut">120 V</output>
+    </div>
+
+    <div class="control">
+      <label for="freq">Frecuencia de red</label>
+      <select id="freq">
+        <option value="60" selected>60 Hz</option>
+        <option value="50">50 Hz</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label for="resist">Resistencia de carga (R)</label>
+      <input type="range" id="resist" min="1" max="1000" value="100" step="1" />
+      <output id="resistOut">100 Ω</output>
+    </div>
+
+    <div class="control">
+      <label for="vd">Caída directa por diodo (V<sub>D</sub>)</label>
+      <input type="range" id="vd" min="0" max="1.2" value="0.7" step="0.05" />
+      <output id="vdOut">0.70 V</output>
+      <p class="hint">0 V = diodo ideal · 0.7 V = silicio típico</p>
+    </div>
+  </section>
+
+  <section class="panel results-panel">
+    <h2>Resultados</h2>
+    <table>
+      <thead>
+        <tr><th>Magnitud</th><th>Ideal (V<sub>D</sub>=0)</th><th>Real (con caída)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>V<sub>m</sub> (pico de entrada)</td><td colspan="2" id="r-vm">—</td></tr>
+        <tr><td>V<sub>dc</sub> (promedio en R)</td><td id="r-vdc-ideal">—</td><td id="r-vdc-real">—</td></tr>
+        <tr><td>V<sub>rms</sub> en R</td><td id="r-vrms-ideal">—</td><td id="r-vrms-real">—</td></tr>
+        <tr><td>I<sub>dc</sub></td><td id="r-idc-ideal">—</td><td id="r-idc-real">—</td></tr>
+        <tr><td>Factor de rizado γ</td><td id="r-ripple-ideal">—</td><td id="r-ripple-real">—</td></tr>
+        <tr><td>Potencia en R</td><td id="r-p-ideal">—</td><td id="r-p-real">—</td></tr>
+        <tr><td>Eficiencia η = (I<sub>dc</sub>/I<sub>rms</sub>)²</td><td id="r-eff-ideal">—</td><td id="r-eff-real">—</td></tr>
+        <tr><td>PIV por diodo (≈V<sub>m</sub>)</td><td colspan="2" id="r-piv">—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel waveform-panel">
+    <h2>Formas de onda</h2>
+    <p class="canvas-label">Tensión: V<sub>in</sub>(t) (gris discontinua) vs V<sub>out</sub>(t) en la carga (naranja)</p>
+    <canvas id="voltageCanvas" width="820" height="260"></canvas>
+    <p class="canvas-label">Corriente en la carga i(t) = V<sub>out</sub>(t)/R (verde), con I<sub>dc</sub> promedio (línea punteada)</p>
+    <canvas id="currentCanvas" width="820" height="180"></canvas>
+  </section>
+
+</main>
+
+<footer>
+  <p>
+    Modelo: rectificador de onda completa tipo puente con carga puramente resistiva
+    (sin filtro capacitivo). V<sub>out</sub>(t) = max(|V<sub>in</sub>(t)| − 2·V<sub>D</sub>, 0).
+    Métricas calculadas por integración numérica sobre un periodo completo de red.
+  </p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
